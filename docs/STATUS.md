@@ -1,8 +1,16 @@
 # Status
 
-**Updated:** 2026-11-18 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** none; #152 merged. Next unless the owner moves it: #157 (the owner's choice), #150, #160
+**Updated:** 2026-12-10 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** none; #157 decided and closed. Next unless the owner moves it: #165 (Dependabot `cookie`), #150, #160
 
 This is a current-state handoff. Per-item history lives in git, the PRs (#34, #35, #38, #40), and `qa/reports/`.
+
+## 2026-12-10: #164 merged; the owner keeps the theme's ring (#157)
+- **Pickup:** local `main` matched `origin/main` (6abd58a); nothing to pull.
+- **#164 merged** (the #152 handoff) as 6c9f44d with the owner's OK: squashed with `--match-head-commit bda1e98`, every check green; the remote branch is deleted.
+- **#157, the owner's choice (2026-12-10):** keep the GTK theme's focus ring on Linux. Nothing is built; the measured 2.81:1 light and 1.93:1 dark (Adwaita) stay a recorded limitation (D-045). #157 is closed. #71's Linux hand check still records the theme and ring.
+- **#165 (Dependabot, `cookie` 0.18.2 → 0.18.3, lock only):** CI green (`bundle` skipped). Besides `cookie`, the lock moves `cssparser-macros` from `syn` 3.0.7 to `syn` 2.0.119. That's allowed (`cssparser-macros` 0.7.1 asks for `syn` `>=2, <4`) but not forced, the unrelated rewiring D-048 warns about. Not yet decided: take it as-is, or a lock with only `cookie`'s version and checksum (D-048's rule) in place of #165.
+- **Checks run:** none; docs only.
+- **Next bounded action:** #165's ruling (the architect under D-028, or the owner), then the version-bump gates (CI with `ci:bundle`, local `cargo test --locked` and `npm` checks, `codex-qa review`, squash). Then #150.
 
 ## 2026-11-18 (late night): #152 merged
 - **PR #163's CI:** run 44413041371 on ae71005, attempt 1, every job green, including all four bundles. Run 44413041338 was cancelled by `concurrency` when the PR opened with `ci:bundle`; that isn't a re-run.
