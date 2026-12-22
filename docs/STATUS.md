@@ -1,8 +1,28 @@
 # Status
 
-**Updated:** 2026-12-10 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** none; #157 decided and closed. Next unless the owner moves it: #165 (Dependabot `cookie`), #150, #160
+**Updated:** 2026-12-22 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** #149 (icon in, QA passed, waiting for the owner's OK to commit) and #104's hand check (a real AI name). Next unless the owner moves it: PR #167 (Vite security bump), then #150, #160
 
 This is a current-state handoff. Per-item history lives in git, the PRs (#34, #35, #38, #40), and `qa/reports/`.
+
+## 2026-12-22: #21's macOS hand check passes; icon samples for #149; Dependabot alerts
+- **Pickup:** local `main` was 3 commits behind; fast-forwarded to d21ba85.
+- **#165 (`cookie` 0.18.3) is merged** as d21ba85; `main`'s run 48591542117 is green. This settles the "not yet decided" note in the section below.
+- **#21, the owner's hand check (macOS arm64, `npm run tauri dev` on d21ba85, the real data folder, no earlier update stored): pass.**
+  - At first launch Queue downloaded and adopted yt-dlp 2026.12.12 (`state.json`: "Updated to 2026.12.12."). Its sha256 matches its line in the stored `SHA2-256SUMS`, and `--version` reports 2026.12.12. The bundled copy still reports 2026.08.19. The signature wasn't re-checked outside Queue (no `gpg` on this Mac).
+  - The owner saw 2026.12.12 with the box ticked and 2026.08.19 with it unticked, and downloaded a video that works. Which copy ran that download wasn't logged.
+  - Windows and Linux, from each installer, stay on #71.
+- **#104, the owner's hand check of the Settings editor (macOS, same build): pass.** Add, edit with ✓, an unsaved edit dropped, remove, the count, and Reset all behave; `settings.json` was checked after the edits and after Reset. **Still open:** a tag removed from a real AI name, which needs the local model or an API key (neither is set up on this Mac).
+- **#149, the app icon (branch `ui/149-app-icon`, not committed):** ten dodo samples were drawn for the owner (https://claude.ai/artifact/TfqeKEd6xRh6xt4syT2Lj8, private to the owner), who **chose 10, "On the list"**: the dodo standing on a list, with an orange beak. The owner saw it in the macOS Dock (dev build) and accepted it.
+  - The master is `src-tauri/icons/icon.svg`, original artwork. `npx tauri icon` generated the set; only the 16 files already in the folder were replaced, with no iOS or Android folders.
+  - It's readable at 32 px; at 16 px the list lines blur. The same padded tile is used on every OS.
+  - Not seen yet: the icon in the installers, and on Windows and Linux (`ci:bundle` builds them; #71 is the hand check).
+- **Dependabot alerts:** `rsa` (GHSA-c38w-74pg-36hr) dismissed as not used, at the owner's request (D-042, D-043). The two `vite` alerts (GHSA-p4f5-76q4-ffq7, critical; only a dev server exposed to the network) stay open: PR #167 (8.3.4 → 8.4.4) fixes them. Its tests are green; the bundles and `codex-qa review` haven't run.
+- **Seen on `main`:** run 48580072451 (6c9f44d) failed in `bundle (macos-arm64)` on an HTTP 503 fetching `yt-dlp_macos`, another case for #150.
+- **Checks run (macOS arm64, with the new icons):** `cargo fmt --check`; `cargo clippy --locked --all-targets -- -D warnings`; `cargo test --locked --no-fail-fast` 693 passed / 0 failed / 33 ignored; `npm run build`; `npm test` 682 tests with Codex's 6, 669 passed / 0 failed / 13 skipped; `git diff --check`.
+- **`codex-qa test "#149"`: PASS WITH NOTES**, no icon defects (`qa/reports/20261222-165708-test-X3hS.md`). Its 6 tests were added as `qa/tests/icon-nfr-149-qa.test.mjs` (without its STATUS edit). The last one regenerates the set and expects byte-identical files; that's proven on macOS arm64 only, so CI's Windows and Linux jobs are the first check there.
+- **`codex-qa review` of the final diff: PASS WITH NOTES**, no findings (`qa/reports/20261222-170558-review-PR4a.md`). Its open items: the regeneration test on Windows and Linux, the four bundles with `ci:bundle`, and the 16 px icon on Windows. This verdict is a docs-only edit after the review (D-049).
+- **Still on the owner's list:** hand checks for #104 and #103, D-041 to D-048, SECURITY.md's wording, old QA worktrees.
+- **Next bounded action:** the owner's OK to commit and open a draft PR (`ci:bundle`); then PR #167's gates (`ci:bundle`, local checks, `codex-qa review`, the owner's OK to merge).
 
 ## 2026-12-10: #164 merged; the owner keeps the theme's ring (#157)
 - **Pickup:** local `main` matched `origin/main` (6abd58a); nothing to pull.
