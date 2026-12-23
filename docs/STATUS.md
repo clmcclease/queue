@@ -12,10 +12,11 @@ This is a current-state handoff. Per-item history lives in git, the PRs (#34, #3
 - **`parse5` 8.0.1 → 8.1.1** (GHSA-wp8c-jm64-5g84, high; tests only, through `jsdom`), lock only, with `entities` 8.1.0 → 9.0.0, which it requires. `npm audit`: 0 vulnerabilities.
 - **No public release exists yet**, and the README has no install steps for users.
 - **Checks run (macOS arm64):** `cargo fmt --check`, clippy `-D warnings`, `cargo test --locked --no-fail-fast` 693 passed / 0 failed / 33 ignored, `npm run build`, `npm test` 697 with Codex's 11 (684 passed / 0 failed / 13 skipped), `actionlint`, `git diff --check`. `scripts/check-macos-dmg.sh` passes on the built `.dmg` and fails on two controls: the old unsigned build, and one with the hardened runtime on.
-- **Not yet checked:** the macOS x64 bundle (CI), and opening a downloaded copy through Gatekeeper (the owner's hand check).
 - **`codex-qa test`: PASS WITH NOTES**, no bugs (`qa/reports/20261223-091941-test-A1V2.md`). Its 11 tests were added as `qa/tests/mac-dmg-24-qa.test.mjs` (without its STATUS edit). Its sandbox couldn't mount the `.dmg`; that check was run outside it (above).
-- **`codex-qa review` of the final diff: PASS WITH NOTES**, no findings (`qa/reports/20261223-092615-review-k3e6.md`). Of its suggested cases, one was run afterwards: a packaged app with a changed resource is rejected by the check. Still open: macOS x64 (CI) and Gatekeeper (the owner). This verdict is a docs-only edit after the review (D-049).
-- **Next bounded action:** the draft PR's CI (`ci:bundle`), the owner's check of a downloaded copy, then the owner's OK to merge.
+- **`codex-qa review` of the final diff: PASS WITH NOTES**, no findings (`qa/reports/20261223-092615-review-k3e6.md`). Of its suggested cases, one was run afterwards: a packaged app with a changed resource is rejected by the check. This verdict is a docs-only edit after the review (D-049).
+- **PR #169's CI:** run 51374480193 on 87dba15, attempt 1, every job green, four bundles included. The disk-image check passed on macOS arm64 and x64 (Rosetta).
+- **The owner's hand check of a downloaded copy (macOS arm64): pass.** That run's arm64 `.dmg`, marked with a browser's quarantine attribute (set by hand, not a real browser download), was installed over the old copy in Applications. macOS said: "'Queue' Not Opened. Apple could not verify 'Queue' is free of malware that may harm your Mac or compromise your privacy." (Move to Trash / Done), not "damaged". **Open Anyway** in Privacy & Security opened it, and a video downloaded. An Intel Mac hasn't been tried.
+- **Next bounded action:** the owner's OK to squash-merge PR #169 once this handoff's CI is green; then the README's install steps.
 
 ## 2026-12-22: #21's macOS hand check passes; icon samples for #149; Dependabot alerts
 - **Pickup:** local `main` was 3 commits behind; fast-forwarded to d21ba85.
