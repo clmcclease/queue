@@ -38,6 +38,10 @@
     "resources": {
       "binaries/llama/": "llama/"
     },
+    "macOS": {
+      "signingIdentity": "-",
+      "hardenedRuntime": false
+    },
     "linux": {
       "deb": {
         "depends": ["libssl3", "libgomp1", "libstdc++6"]

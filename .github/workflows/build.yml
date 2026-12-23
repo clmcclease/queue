@@ -404,5 +404,9 @@ jobs:
         with:
           args: --target ${{ matrix.target }}
           uploadWorkflowArtifacts: true
+      # Tauri re-signs the app and its sidecars ad hoc (D-050): prove the signature is whole and they still run.
+      - name: Check the disk image's signature and bundled programs
+        if: runner.os == 'macOS'
+        run: scripts/check-macos-dmg.sh src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg ${{ matrix.target }}
       # Also covers macOS x64 (Rosetta), which has no test job of its own.
       - run: npm test
