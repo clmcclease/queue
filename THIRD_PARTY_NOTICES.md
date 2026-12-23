@@ -3,7 +3,8 @@
 Queue is licensed under MIT OR Apache-2.0 (see `LICENSE-MIT` and `LICENSE-APACHE`). Its installers
 also ship these separate programs, unmodified, as Tauri sidecars that Queue runs as subprocesses
 (D-012). Each keeps its own license; as separate programs, they don't change Queue's. Exact versions and checksums are pinned in
-[`scripts/sidecars.json`](scripts/sidecars.json).
+[`scripts/sidecars.json`](scripts/sidecars.json). On macOS, the installer's build replaces the code
+signatures on yt-dlp, deno, `ffmpeg` and `ffprobe` with its own ad-hoc ones (D-050); nothing else in them changes.
 
 | Program | Version | License | Source |
 |---|---|---|---|

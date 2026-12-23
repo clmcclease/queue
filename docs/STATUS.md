@@ -1,8 +1,21 @@
 # Status
 
-**Updated:** 2026-12-22 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** #149 (PR #168 green, waiting for the owner's OK to merge) and #104's hand check (a real AI name). Next unless the owner moves it: PR #167 (Vite security bump), then #150, #160
+**Updated:** 2026-12-23 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** the macOS bundle's ad-hoc signature (#24, D-050). Next, agreed with the owner: README install steps, then a first release for the owner's approval; then #104's hand check (a real AI name), #150, #160
 
 This is a current-state handoff. Per-item history lives in git, the PRs (#34, #35, #38, #40), and `qa/reports/`.
+
+## 2026-12-23: #168 and #167 merged; the macOS bundle's signature (#24, D-050)
+- **#168 (app icon, #149) merged** as a932531 with the owner's OK; `main`'s run 51204847366 is green.
+- **#167 (Vite 8.3.4 → 8.4.4) merged** as 7073603 with the owner's OK. Run 51233575994 on 6fad0eb: attempt 1, every job green, four bundles included. `codex-qa review`: PASS WITH NOTES, no findings (`qa/reports/20261222-210552-review-cQ4l.md`). Dependabot alerts 7 and 8 are fixed.
+- **The owner opened Queue from Spotlight and got an empty shell:** `/Applications/Queue.app` was a build from 2026-10-10. With the owner's OK it was replaced by a release build of 7073603, which opens with the saved queue and settings.
+- **Found on the way:** the macOS bundle's signature was incomplete. Cause, fix and measurements are in D-050. Branch `infra/mac-adhoc-signature`.
+- **`parse5` 8.0.1 → 8.1.1** (GHSA-wp8c-jm64-5g84, high; tests only, through `jsdom`), lock only, with `entities` 8.1.0 → 9.0.0, which it requires. `npm audit`: 0 vulnerabilities.
+- **No public release exists yet**, and the README has no install steps for users.
+- **Checks run (macOS arm64):** `cargo fmt --check`, clippy `-D warnings`, `cargo test --locked --no-fail-fast` 693 passed / 0 failed / 33 ignored, `npm run build`, `npm test` 697 with Codex's 11 (684 passed / 0 failed / 13 skipped), `actionlint`, `git diff --check`. `scripts/check-macos-dmg.sh` passes on the built `.dmg` and fails on two controls: the old unsigned build, and one with the hardened runtime on.
+- **Not yet checked:** the macOS x64 bundle (CI), and opening a downloaded copy through Gatekeeper (the owner's hand check).
+- **`codex-qa test`: PASS WITH NOTES**, no bugs (`qa/reports/20261223-091941-test-A1V2.md`). Its 11 tests were added as `qa/tests/mac-dmg-24-qa.test.mjs` (without its STATUS edit). Its sandbox couldn't mount the `.dmg`; that check was run outside it (above).
+- **`codex-qa review` of the final diff: PASS WITH NOTES**, no findings (`qa/reports/20261223-092615-review-k3e6.md`). Of its suggested cases, one was run afterwards: a packaged app with a changed resource is rejected by the check. Still open: macOS x64 (CI) and Gatekeeper (the owner). This verdict is a docs-only edit after the review (D-049).
+- **Next bounded action:** the draft PR's CI (`ci:bundle`), the owner's check of a downloaded copy, then the owner's OK to merge.
 
 ## 2026-12-22: #21's macOS hand check passes; icon samples for #149; Dependabot alerts
 - **Pickup:** local `main` was 3 commits behind; fast-forwarded to d21ba85.
