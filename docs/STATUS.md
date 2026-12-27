@@ -1,8 +1,15 @@
 # Status
 
-**Updated:** 2026-12-23 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** the README's install steps (#24). Next, agreed with the owner: a first test release, for the owner's approval; then #104's hand check (a real AI name), #150, #160
+**Updated:** 2026-12-27 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** the README's install steps (#24, PR #170), held for the first release. Next, agreed with the owner: a first test release, for the owner's approval; then #104's hand check (a real AI name), #150, #160
 
 This is a current-state handoff. Per-item history lives in git, the PRs (#34, #35, #38, #40), and `qa/reports/`.
+
+## 2026-12-27: PR #170, the README's install steps (#24)
+- **Committed** as 7a9e289 with the owner's OK, pushed, and opened as draft PR #170. The files are the ones `codex-qa` reviewed on 2026-12-23, plus the verdict in STATUS.
+- **PR #170's CI:** run 52133334069 on 7a9e289, attempt 1, every job green. `bundle` was skipped: docs only, no `ci:bundle` label.
+- **Not merged:** the README links to the Releases page, which is empty, so the merge is suggested together with, or just before, the first test release. The owner decides.
+- **Checks run locally:** `git diff --check` only.
+- **Next bounded action:** the owner's OK to prepare the first test release (0.1.0). Creating the tag and the release, and squash-merging PR #170, each need the owner's approval.
 
 ## 2026-12-23 (later): #169 merged; the README's install steps (#24)
 - **#169 merged** as 109ec1a with the owner's OK; its remote branch is deleted and #24 stays open for the certificates. `main`'s run 51420212394 is green.
@@ -15,7 +22,7 @@ This is a current-state handoff. Per-item history lives in git, the PRs (#34, #3
 - **The Releases page is empty**, so this merges together with, or just before, the first release.
 - **Checks run:** `git diff --check`. Docs only, so no test suites were run locally.
 - **`codex-qa review`: PASS WITH NOTES**, no findings (`qa/reports/20261223-193424-review-cA5F.md`). It lists the install steps to try on real Windows, Ubuntu/Debian, Fedora and Intel Mac computers (#71). This verdict is a docs-only edit after the review (D-049).
-- **Next bounded action:** the owner's OK to commit and open the draft PR; then prepare the first test release.
+- **Next bounded action (done; see the section above):** the owner's OK to commit and open the draft PR; then prepare the first test release.
 
 ## 2026-12-23: #168 and #167 merged; the macOS bundle's signature (#24, D-050)
 - **#168 (app icon, #149) merged** as a932531 with the owner's OK; `main`'s run 51204847366 is green.
