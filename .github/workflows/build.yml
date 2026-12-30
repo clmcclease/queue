@@ -156,6 +156,10 @@ jobs:
           key: test-${{ matrix.os }}
       - run: npm ci
       - run: npm run build
+      # The list of compiled-in libraries matches the lockfiles, and each has a license text (#171).
+      # Before npm test, whose own check of this needs every target's crates already downloaded.
+      - name: Check the library license list
+        run: node scripts/licenses.mjs --check
       - run: npm test
       - run: cargo fmt --check
         working-directory: src-tauri
@@ -408,5 +412,32 @@ jobs:
       - name: Check the disk image's signature and bundled programs
         if: runner.os == 'macOS'
         run: scripts/check-macos-dmg.sh src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg ${{ matrix.target }}
+      # Unpack each installer and compare its license files with the repo's (#171); the disk image's are checked above.
+      - name: Check the license files in the .deb and AppImage
+        if: runner.os == 'Linux'
+        run: |
+          bundle="$PWD/src-tauri/target/${{ matrix.target }}/release/bundle"
+          out="$RUNNER_TEMP/unpacked"
+          mkdir -p "$out/deb" "$out/appimage"
+          dpkg-deb -x "$bundle"/deb/*.deb "$out/deb"
+          appimage=("$bundle"/appimage/*.AppImage)
+          (cd "$out/appimage" && "${appimage[0]}" --appimage-extract >/dev/null)
+          node scripts/licenses.mjs --check-dir "$out/deb" "$out/appimage"
+      - name: Check the license files in the .exe and .msi
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $bundle = "$PWD\src-tauri\target\${{ matrix.target }}\release\bundle"
+          $out = "$env:RUNNER_TEMP\unpacked"
+          New-Item -ItemType Directory -Force "$out\nsis", "$out\msi" | Out-Null
+          7z x "-o$out\nsis" (Get-Item "$bundle\nsis\*-setup.exe").FullName | Out-Null
+          if ($LASTEXITCODE) { throw "7z failed: $LASTEXITCODE" }
+          $msi = (Get-Item "$bundle\msi\*.msi").FullName
+          $run = Start-Process msiexec -Wait -PassThru -ArgumentList "/a `"$msi`" /qn TARGETDIR=`"$out\msi`""
+          if ($run.ExitCode) { throw "msiexec failed: $($run.ExitCode)" }
+          node scripts/licenses.mjs --check-dir "$out\nsis" "$out\msi"
+          exit $LASTEXITCODE
+      - name: Check the library license list
+        run: node scripts/licenses.mjs --check
       # Also covers macOS x64 (Rosetta), which has no test job of its own.
       - run: npm test

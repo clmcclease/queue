@@ -1,15 +1,38 @@
 # Status
 
-**Updated:** 2026-12-27 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** the README's install steps (#24, PR #170), held for the first release. Next, agreed with the owner: a first test release, for the owner's approval; then #104's hand check (a real AI name), #150, #160
+**Updated:** 2026-12-29 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** license files in every installer (#171), on `infra/license-files`; the README's install steps (#24, PR #170) are held for the first release. Next, agreed with the owner: a first test release, for the owner's approval; then #104's hand check (a real AI name), #150, #160
 
 This is a current-state handoff. Per-item history lives in git, the PRs (#34, #35, #38, #40), and `qa/reports/`.
+
+## 2026-12-29: license files in every installer (#171)
+- **#171 filed** with the owner's OK (split from #24, P1, M5); it gates the first release. The branch `infra/license-files` starts from PR #170's branch, so #170 merges first.
+- **Shipped in a `licenses` folder:** Queue's two licenses, THIRD_PARTY_NOTICES.md, GPL-3.0, yt-dlp's license and its own third-party list, deno's license, FFmpeg's LGPL-2.1 (identical to the pinned tarball's copy) and `LIBRARIES.txt`.
+- **`scripts/licenses.mjs`** (no new dependency) generates `LIBRARIES.txt` from `cargo metadata` for the four targets and `package-lock.json`: the Rust standard library, every compiled-in crate, and the npm packages in the UI bundle, each with its license texts (searched for in the whole package, so notices for included code count) and a source link. It stops on a package without a text. 25 crates publish none, so their texts are kept in `scripts/licenses/`, keyed by exact version.
+- **No upstream text exists** for `cx448` (BSD-3-Clause) or for the 12 `objc2` family crates (MIT, or MIT as one choice; upstream only has a statement). They get the license's standard text, and the file says so.
+- **THIRD_PARTY_NOTICES.md corrected:** it called every library's license permissive, but five crates are MPL-2.0. It also names Microsoft's WebView2 loader, compiled into the Windows build (SDK 1.0.3800.47, matched by sha256).
+- **CI:** every `test` and `bundle` job fails if `LIBRARIES.txt` is stale (run before `npm test`, whose own check then has every target's crates); the bundle jobs unpack the `.dmg`, `.deb`, AppImage, `.exe` and `.msi` and compare every license file. The `.rpm` isn't checked (not shipped).
+- **For the owner:** every dependency bump, Dependabot's included, now also needs `node scripts/licenses.mjs` run and committed.
+- **Checks run (macOS arm64):** `cargo fmt --check`; clippy `-D warnings`; `cargo test --locked --no-fail-fast` 693 passed / 0 failed / 33 ignored; `npm run build`; `npm test` 713 tests with Codex's 9, 700 passed / 0 failed / 13 skipped, after updating the #24 test that pins the disk-image script's exact steps; `actionlint`; `shellcheck scripts/check-macos-dmg.sh`; `git diff --check`. A release build's `.dmg` passes `scripts/check-macos-dmg.sh`. As a control, the four old installers tried (arm64 `.dmg`, `.exe`, `.deb`, AppImage) fail `--check-dir`.
+- **Not tested here:** the Linux and Windows unpacking steps; they need `ci:bundle`.
+- **`codex-qa test "#171"`: FAIL, fixed** (`qa/reports/20261229-153353-test-kKRO.md`). One bug: run through a symlinked checkout, `scripts/licenses.mjs` did nothing and exited 0. It now resolves the path first. Codex's 9 tests were added as `qa/tests/licenses-171-qa.test.mjs` (without its STATUS edit), and all pass, the symlink one included.
+- **`codex-qa review`, round 1: FAIL, fixed** (`qa/reports/20261229-154144-review-EeIX.md`). One P2: Rolldown's `THIRD-PARTY-LICENSE` was skipped because of its name. The same gap hid notices in `ring`, `regex-syntax`, `security-framework` and `tracing-core`; the generator now searches the whole package, and a test covers it. Nothing already listed was lost.
+- **`codex-qa review`, round 2: PASS WITH NOTES**, no findings (`qa/reports/20261229-154502-review-VZxb.md`). It asked for a rebuilt disk image after the last `LIBRARIES.txt` change: rebuilt (macOS arm64), and it passes. Its other open items are the Windows, Linux and Intel Mac installers, which `ci:bundle` checks. This verdict is a docs-only edit after the review (D-049).
+- **Next bounded action:** the owner's OK to commit and open the draft PR with `ci:bundle`.
+
+## 2026-12-28: preparing the first test release (0.1.0, #24): the installers lack license files
+- **PR #170** is green on 2c86a8a too (run 52135218374, attempt 1, `bundle` skipped). Not merged.
+- **The six installers** from `main`'s run 51420212394 (109ec1a) were downloaded, and their names match the README. `scripts/check-macos-dmg.sh` passes on both `.dmg` files (x64 through Rosetta on an Apple silicon Mac).
+- **Found: they don't include the license files THIRD_PARTY_NOTICES.md promises for release installers (#24)**: the LGPL text, the notice itself, and the full license texts of the compiled-in libraries. Only llama.cpp's license is inside (plus LLVM's on Windows), and no screen in the app shows the notices, which D-012 planned for the About screen (M5). Fixing this means new installers, so these shouldn't be published.
+- **Release notes** are drafted outside the repo, for the owner to read.
+- **Nothing was merged, tagged or published.** The Windows and Linux installers were only listed, not run.
+- **Next bounded action (done; see the section above):** the owner's OK to build the license-files fix; then new installers, then the owner's approval of the release.
 
 ## 2026-12-27: PR #170, the README's install steps (#24)
 - **Committed** as 7a9e289 with the owner's OK, pushed, and opened as draft PR #170. The files are the ones `codex-qa` reviewed on 2026-12-23, plus the verdict in STATUS.
 - **PR #170's CI:** run 52133334069 on 7a9e289, attempt 1, every job green. `bundle` was skipped: docs only, no `ci:bundle` label.
 - **Not merged:** the README links to the Releases page, which is empty, so the merge is suggested together with, or just before, the first test release. The owner decides.
 - **Checks run locally:** `git diff --check` only.
-- **Next bounded action:** the owner's OK to prepare the first test release (0.1.0). Creating the tag and the release, and squash-merging PR #170, each need the owner's approval.
+- **Next bounded action (done; see the section above):** the owner's OK to prepare the first test release (0.1.0). Creating the tag and the release, and squash-merging PR #170, each need the owner's approval.
 
 ## 2026-12-23 (later): #169 merged; the README's install steps (#24)
 - **#169 merged** as 109ec1a with the owner's OK; its remote branch is deleted and #24 stays open for the certificates. `main`'s run 51420212394 is green.

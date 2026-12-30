@@ -105,7 +105,7 @@ CI (`.github/workflows/build.yml`) runs the checks on Linux, Windows and macOS f
 
 Linux also needs the [Tauri system dependencies](https://tauri.app/start/prerequisites/) (WebKitGTK and friends). Windows needs WebView2 and the MSVC build tools. `build-ffmpeg.sh` runs on macOS and Linux only; it cross-compiles the Windows build with mingw-w64. On Windows, copy the `ffmpeg-*` artifact from a CI run into `src-tauri/binaries/` instead.
 
-Bundled third-party programs and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Bundled third-party programs and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). After changing a dependency, run `node scripts/licenses.mjs` and commit the updated `src-tauri/licenses/LIBRARIES.txt`; CI fails if it's stale (#171).
 
 ## Stack
 

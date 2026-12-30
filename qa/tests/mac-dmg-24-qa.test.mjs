@@ -63,7 +63,7 @@ test("#24 QA: success uses a read-only mount, strict deep verification, every pr
   const { run, calls, mount, dmg } = check();
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /check ok:/);
-  assert.deepEqual(calls.map((c) => c.name), ["hdiutil", "codesign", "queue-yt-dlp", "queue-ffmpeg", "queue-ffprobe", "queue-deno", "node", "hdiutil"]);
+  assert.deepEqual(calls.map((c) => c.name), ["hdiutil", "codesign", "queue-yt-dlp", "queue-ffmpeg", "queue-ffprobe", "queue-deno", "node", "node", "hdiutil"]);
   assert.deepEqual(calls[0].args, ["attach", "-quiet", "-nobrowse", "-readonly", "-mountpoint", mount, dmg]);
   assert.deepEqual(calls[1].args, ["--verify", "--deep", "--strict", "--verbose=2", `${mount}/Queue.app`]);
   assert.deepEqual(calls[2].args, ["--version"]);
@@ -71,6 +71,7 @@ test("#24 QA: success uses a read-only mount, strict deep verification, every pr
   assert.equal(calls[5].args[0], "eval");
   assert.match(calls[5].args[1], /5e7/);
   assert.deepEqual(calls[6].args, [`${root}/scripts/fetch-sidecars.mjs`, "--target", "aarch64-apple-darwin", "--check-llama", `${mount}/Queue.app/Contents/Resources/llama`]);
+  assert.deepEqual(calls[7].args, [`${root}/scripts/licenses.mjs`, "--check-dir", `${mount}/Queue.app`]); // #171
 });
 
 for (const [fail, last] of [["attach", "hdiutil"], ["codesign", "codesign"], ["queue-yt-dlp", "queue-yt-dlp"], ["queue-ffmpeg", "queue-ffmpeg"], ["queue-ffprobe", "queue-ffprobe"], ["queue-deno", "queue-deno"], ["node", "node"]]) {
