@@ -1,6 +1,6 @@
 # Status
 
-**Updated:** 2026-12-29 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** license files in every installer (#171, PR #172), on `infra/license-files`; the README's install steps (#24, PR #170) are held for the first release. Next, agreed with the owner: a first test release, for the owner's approval; then #104's hand check (a real AI name), #150, #160
+**Updated:** 2026-12-30 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** license files in every installer (#171, PR #172), on `infra/license-files`; the README's install steps (#24, PR #170) are merged. Next, agreed with the owner: a first test release, for the owner's approval; then #104's hand check (a real AI name), #150, #160
 
 This is a current-state handoff. Per-item history lives in git, the PRs (#34, #35, #38, #40), and `qa/reports/`.
 
@@ -19,7 +19,8 @@ This is a current-state handoff. Per-item history lives in git, the PRs (#34, #3
 - **`codex-qa review`, round 2: PASS WITH NOTES**, no findings (`qa/reports/20261229-154502-review-VZxb.md`). It asked for a rebuilt disk image after the last `LIBRARIES.txt` change: rebuilt (macOS arm64), and it passes. Its other open items are the Windows, Linux and Intel Mac installers, which `ci:bundle` checks. This verdict is a docs-only edit after the review (D-049).
 - **Committed** as 7c95e9c with the owner's OK, pushed, and opened as draft PR #172 with `ci:bundle`.
 - **PR #172's CI:** run 52671486836 on 7c95e9c, attempt 1, every job green, four bundles included. The logs show `licenses ok` for both `.dmg` files, the `.deb`, the AppImage, the `.exe` and the `.msi`, so the unpacking steps listed above as not tested here have now run. The installers were unpacked, not installed or opened (#71).
-- **Next bounded action:** the owner's OK to squash-merge #170, merge `main` into `infra/license-files`, and squash-merge #172 once its CI is green. Then new installers from `main`, and the owner's approval of the release.
+- **#170 squash-merged** on 2026-12-30 as 80d03de with the owner's OK, then `main` merged into this branch (only STATUS conflicted). The README links to the Releases page, which stays empty until 0.1.0. The owner also approved squash-merging #172 once its CI is green.
+- **Next bounded action:** after #172 is merged, check the new installers from `main`'s run, then the owner's approval to tag and publish 0.1.0.
 
 ## 2026-12-28: preparing the first test release (0.1.0, #24): the installers lack license files
 - **PR #170** is green on 2c86a8a too (run 52135218374, attempt 1, `bundle` skipped). Not merged.
