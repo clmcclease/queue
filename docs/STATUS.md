@@ -1,8 +1,28 @@
 # Status
 
-**Updated:** 2026-12-23 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** the macOS bundle's ad-hoc signature (#24, D-050). Next, agreed with the owner: README install steps, then a first release for the owner's approval; then #104's hand check (a real AI name), #150, #160
+**Updated:** 2026-12-27 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** the README's install steps (#24, PR #170), held for the first release. Next, agreed with the owner: a first test release, for the owner's approval; then #104's hand check (a real AI name), #150, #160
 
 This is a current-state handoff. Per-item history lives in git, the PRs (#34, #35, #38, #40), and `qa/reports/`.
+
+## 2026-12-27: PR #170, the README's install steps (#24)
+- **Committed** as 7a9e289 with the owner's OK, pushed, and opened as draft PR #170. The files are the ones `codex-qa` reviewed on 2026-12-23, plus the verdict in STATUS.
+- **PR #170's CI:** run 52133334069 on 7a9e289, attempt 1, every job green. `bundle` was skipped: docs only, no `ci:bundle` label.
+- **Not merged:** the README links to the Releases page, which is empty, so the merge is suggested together with, or just before, the first test release. The owner decides.
+- **Checks run locally:** `git diff --check` only.
+- **Next bounded action:** the owner's OK to prepare the first test release (0.1.0). Creating the tag and the release, and squash-merging PR #170, each need the owner's approval.
+
+## 2026-12-23 (later): #169 merged; the README's install steps (#24)
+- **#169 merged** as 109ec1a with the owner's OK; its remote branch is deleted and #24 stays open for the certificates. `main`'s run 51420212394 is green.
+- **README, on branch `docs/24-readme-install`:** what Queue does now (the old text said M4 was in progress and the on-device model wasn't bundled), install steps for Mac, Windows and Linux, first steps, and updating. It says that only an Apple silicon Mac has been tried by hand.
+- **Requirements, read from run 51414910971's installers:**
+  - macOS 13.3: the highest minimum among the bundled programs (llama.cpp's; deno asks for 12.0). `Info.plist` still says 10.13, so macOS itself won't stop an older Mac.
+  - Linux: `queue` needs glibc 2.39 (Ubuntu 24.04, Debian 13, Fedora 40 or later), because it's built on Ubuntu 24.04.
+- **Found: the `.rpm` doesn't declare what the local model needs.** It lists WebKitGTK and GTK 3, but not `libgomp`, `libssl`/`libcrypto` or `libstdc++`, which the bundled llama.cpp loads; the `.deb` does list them. D-036 doesn't name an `.rpm` among the installers, so the README leaves it out and sends Fedora to the AppImage.
+- **Not tested:** the Windows, Linux and Intel Mac steps on a real computer (#71). The Windows warning's wording comes from general knowledge, not from a test.
+- **The Releases page is empty**, so this merges together with, or just before, the first release.
+- **Checks run:** `git diff --check`. Docs only, so no test suites were run locally.
+- **`codex-qa review`: PASS WITH NOTES**, no findings (`qa/reports/20261223-193424-review-cA5F.md`). It lists the install steps to try on real Windows, Ubuntu/Debian, Fedora and Intel Mac computers (#71). This verdict is a docs-only edit after the review (D-049).
+- **Next bounded action (done; see the section above):** the owner's OK to commit and open the draft PR; then prepare the first test release.
 
 ## 2026-12-23: #168 and #167 merged; the macOS bundle's signature (#24, D-050)
 - **#168 (app icon, #149) merged** as a932531 with the owner's OK; `main`'s run 51204847366 is green.
@@ -16,7 +36,7 @@ This is a current-state handoff. Per-item history lives in git, the PRs (#34, #3
 - **`codex-qa review` of the final diff: PASS WITH NOTES**, no findings (`qa/reports/20261223-092615-review-k3e6.md`). Of its suggested cases, one was run afterwards: a packaged app with a changed resource is rejected by the check. This verdict is a docs-only edit after the review (D-049).
 - **PR #169's CI:** run 51374480193 on 87dba15, attempt 1, every job green, four bundles included. The disk-image check passed on macOS arm64 and x64 (Rosetta).
 - **The owner's hand check of a downloaded copy (macOS arm64): pass.** That run's arm64 `.dmg`, marked with a browser's quarantine attribute (set by hand, not a real browser download), was installed over the old copy in Applications. macOS said: "'Queue' Not Opened. Apple could not verify 'Queue' is free of malware that may harm your Mac or compromise your privacy." (Move to Trash / Done), not "damaged". **Open Anyway** in Privacy & Security opened it, and a video downloaded. An Intel Mac hasn't been tried.
-- **Next bounded action:** the owner's OK to squash-merge PR #169 once this handoff's CI is green; then the README's install steps.
+- **Next bounded action (done; see the section above):** the owner's OK to squash-merge PR #169 once this handoff's CI is green; then the README's install steps.
 
 ## 2026-12-22: #21's macOS hand check passes; icon samples for #149; Dependabot alerts
 - **Pickup:** local `main` was 3 commits behind; fast-forwarded to d21ba85.

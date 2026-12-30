@@ -1,8 +1,74 @@
 # Queue
 
-A lightweight desktop app for queuing video and audio downloads. Paste links, press **+**, then hit **Download all**. Queue runs [yt-dlp](https://github.com/yt-dlp/yt-dlp) for each link. The goal is that every file gets a clean, human-readable name built from the page's metadata and tidied up by an on-device AI model, so there's nothing to rename by hand. Rule-based naming is built (M3): each row shows its proposed name, which you can edit, built from one of three templates. AI naming is M4: you can already point Queue at an OpenAI-compatible API (OpenAI, OpenRouter, Ollama, LM Studio), with its key kept in your OS credential store; the on-device model isn't bundled yet. Queue keeps its yt-dlp up to date: at most once a day it downloads a newer release into its own data folder and uses it only after verifying yt-dlp's release signature (you can turn this off in Settings; see [SECURITY](SECURITY.md)).
+A lightweight desktop app for queuing video and audio downloads. Paste links, press **+**, then hit **Download all**. Queue runs [yt-dlp](https://github.com/yt-dlp/yt-dlp) for each link and gives every file a clean, readable name, so there's nothing to rename by hand.
 
-> **Status:** M1 (walking skeleton), M2 (real queue) and M3 (rule-based naming) done; M4 (AI naming) in progress. Paste one or more links, check each row's title, channel and duration, then Download or Download all. Items download one at a time with live progress into the folder you pick (your Downloads folder by default), with a choice of four format presets. A name that's taken gets a ` (2)` suffix, so nothing is overwritten. Failed rows show yt-dlp's reason and can be retried, and the queue is restored when Queue restarts. See [docs/STATUS.md](docs/STATUS.md).
+- **Queue:** paste one link or several. Each row shows the title, channel, length and proposed file name. Items download one at a time, failed ones say why and can be retried, and the queue is still there when you reopen Queue.
+- **Names:** built from the page's details using one of three templates. You can edit any name before its download starts, and Queue never overwrites an existing file.
+- **AI naming (optional):** a model that runs on your computer, or an API service you set up (Anthropic or OpenAI-compatible). Without either, names come from Queue's rules.
+- **Formats:** best quality, most compatible video (MP4), audio only, or most compatible audio (M4A).
+- **Private:** no accounts and no telemetry. If you choose an API service for names, each item's details are sent to it. See [SECURITY](SECURITY.md).
+
+> **Status:** early test version (0.1.0). It has been installed and used on an Apple silicon Mac. The Windows and Linux versions pass automatic tests, and the Intel Mac installer passes an automatic check, but nobody has installed any of them on a real computer yet. If you do, please [open an issue](https://github.com/clmcclease/queue/issues) and say how it went. Progress is in [docs/STATUS.md](docs/STATUS.md).
+
+## Install
+
+Download the file for your computer from the [Releases page](https://github.com/clmcclease/queue/releases). Everything Queue needs to download videos is included.
+
+| Computer | File | Needs |
+|---|---|---|
+| Mac with Apple silicon (M1 or later) | `.dmg` ending in `aarch64` | macOS 13.3 or later |
+| Mac with an Intel processor | `.dmg` ending in `x64` | macOS 13.3 or later |
+| Windows | `.exe` ending in `x64-setup` | 64-bit Windows 10 or 11 |
+| Ubuntu, Debian | `.deb` | 64-bit (x86-64), Ubuntu 24.04 or Debian 13, or later |
+| Fedora and other Linux | `.AppImage` | 64-bit (x86-64), glibc 2.39 or later (Fedora 40 or later) |
+
+On a Mac, **Apple menu → About This Mac** shows which processor you have.
+
+Queue isn't signed with a paid Apple or Microsoft certificate, so macOS and Windows warn you the first time you open it. Only continue if you downloaded it from the Releases page above.
+
+### Mac
+
+1. Open the `.dmg` and drag **Queue** into **Applications**.
+2. Open Queue from Applications. macOS says **"Queue" Not Opened**, because Apple hasn't checked it. Click **Done**, not **Move to Trash**.
+3. Open **System Settings → Privacy & Security**, scroll down to the message about Queue and click **Open Anyway**. Confirm if macOS asks.
+
+After that, Queue opens normally.
+
+### Windows
+
+1. Run the `.exe`.
+2. If you see **Windows protected your PC**, click **More info**, then **Run anyway**.
+3. Follow the installer, then open Queue from the Start menu.
+
+There's also an `.msi`, for anyone who prefers that format. You only need one of them.
+
+### Linux
+
+**Ubuntu or Debian**, from the folder you downloaded it to:
+
+```sh
+sudo apt install ./Queue_*_amd64.deb
+```
+
+**Fedora and others:** the AppImage runs without installing.
+
+```sh
+chmod +x Queue_*_amd64.AppImage
+./Queue_*_amd64.AppImage
+```
+
+If it says it can't mount the AppImage, install your distribution's `fuse3` package.
+
+### First steps
+
+1. Paste a link and press **+**, then **Download all**. Files go to your Downloads folder unless you choose another.
+2. For AI names, click **Download** on the message about the local model (2.5 GB, once). It's recommended on an Apple silicon Mac with 8 GB of memory or more, and may be slow elsewhere. You can also choose **API** or **Off** in Settings.
+
+### Updating
+
+Queue doesn't update itself. To get a new version, quit Queue, then download and install it the same way. Your queue and settings are kept. On a Mac, choose **Replace** when asked; you may need to use **Open Anyway** again.
+
+yt-dlp, the part that does the downloading, does stay up to date by itself: Queue checks for a new version at most once a day and verifies its signature before using it. You can turn this off in Settings.
 
 ## Docs
 
@@ -35,13 +101,13 @@ npm run tauri dev                  # opens the app window
 npm run build && npm test          # frontend build + scaffold tests
 ```
 
-CI (`.github/workflows/build.yml`) runs the checks on Linux, Windows and macOS for every PR and every push to `main` (D-023). It builds unsigned bundles for all four targets on every push to `main` and on PRs labelled `ci:bundle` (D-011). Its `webdriver` jobs run the real app under WebDriver on Linux (WebKitGTK) and Windows (WebView2) and require the release CSP probe to pass 9/9 (#133, D-037); on macOS the probe stays a manual check (`qa/manual/csp-probe-43.js`), since WKWebView has no WebDriver. The same jobs then screenshot the real app in light and dark (the OS theme switched on the runner, the scheme measured in the page) and upload them as the `screenshots-linux` and `screenshots-windows` artifacts. A dark frame that doesn't take fails the job; before dark was proven on an OS, the step summary said "DARK NOT CAPTURED" (#18, D-045).
+CI (`.github/workflows/build.yml`) runs the checks on Linux, Windows and macOS for every PR and every push to `main` (D-023). It builds installers for all four targets, without a paid signing certificate (D-036, D-050), on every push to `main` and on PRs labelled `ci:bundle` (D-011). Its `webdriver` jobs run the real app under WebDriver on Linux (WebKitGTK) and Windows (WebView2) and require the release CSP probe to pass 9/9 (#133, D-037); on macOS the probe stays a manual check (`qa/manual/csp-probe-43.js`), since WKWebView has no WebDriver. The same jobs then screenshot the real app in light and dark (the OS theme switched on the runner, the scheme measured in the page) and upload them as the `screenshots-linux` and `screenshots-windows` artifacts. A dark frame that doesn't take fails the job; before dark was proven on an OS, the step summary said "DARK NOT CAPTURED" (#18, D-045).
 
 Linux also needs the [Tauri system dependencies](https://tauri.app/start/prerequisites/) (WebKitGTK and friends). Windows needs WebView2 and the MSVC build tools. `build-ffmpeg.sh` runs on macOS and Linux only; it cross-compiles the Windows build with mingw-w64. On Windows, copy the `ffmpeg-*` artifact from a CI run into `src-tauri/binaries/` instead.
 
 Bundled third-party programs and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## Planned stack
+## Stack
 
 Tauri v2 (Rust) · React + TypeScript + Tailwind · bundled `yt-dlp`, `ffmpeg`, and `llama.cpp` sidecars · macOS, Windows, and Linux. AI naming runs on a local model by default, with an optional API provider.
 
@@ -53,7 +119,7 @@ src-tauri/    Rust core and Tauri config
 assets/        icons, design mockups (see assets/README.md)
 docs/          PRD, backlog, architecture, decisions, status, QA
 qa/           Codex QA prompts; reports (git-ignored)
-scripts/      codex-qa and (later) build helpers
+scripts/      codex-qa, sidecar and ffmpeg build helpers, installer checks
 .claude/       project subagents
 .github/       issue and PR templates
 ```
