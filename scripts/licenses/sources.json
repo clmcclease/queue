@@ -1,0 +1,47 @@
+{
+  "$comment": "License texts kept in this repo (#171). `programs`: files in src-tauri/licenses for the bundled programs; when a sidecar pin moves, fetch the text for the new version and update it here. `packages`: texts in scripts/licenses/packages for compiled-in packages that publish none (or, for webview2-com-sys, that also contain Microsoft's WebView2 loader, SDK 1.0.3800.47, matched by sha256). Keyed by exact version, so a bump makes scripts/licenses.mjs stop until the text is re-checked upstream.",
+  "programs": {
+    "yt-dlp-LICENSE.txt": {
+      "sidecar": "ytdlp", "version": "2026.08.19", "source": "https://github.com/yt-dlp/yt-dlp/blob/2026.08.19/LICENSE"
+    },
+    "yt-dlp-THIRD_PARTY_LICENSES.txt": {
+      "sidecar": "ytdlp", "version": "2026.08.19", "source": "https://github.com/yt-dlp/yt-dlp/blob/2026.08.19/THIRD_PARTY_LICENSES.txt"
+    },
+    "deno-LICENSE.txt": {
+      "sidecar": "deno", "version": "v2.9.7", "source": "https://github.com/denoland/deno/blob/v2.9.7/LICENSE.md"
+    },
+    "FFmpeg-LGPL-2.1.txt": {
+      "sidecar": "ffmpeg", "version": "9.0.2", "source": "COPYING.LGPLv2.1 in the pinned ffmpeg-9.0.2.tar.xz"
+    },
+    "GPL-3.0.txt": {
+      "source": "https://www.gnu.org/licenses/gpl-3.0.txt (yt-dlp's official binary)"
+    }
+  },
+  "packages": {
+    "alloc-stdlib@0.3.0": ["rust-alloc-no-stdlib"],
+    "bitfields-impl@1.0.3": ["bitfields"],
+    "bitfields@1.0.3": ["bitfields"],
+    "block2@0.6.2": ["objc2.md", "MIT-standard"],
+    "crc24@0.1.6": ["crc24-MIT", "Apache-2.0"],
+    "cx448@0.1.1": ["BSD-3-Clause-standard"],
+    "defmt-parser@1.0.0": ["defmt-MIT", "Apache-2.0"],
+    "dispatch2@0.3.1": ["objc2.md", "MIT-standard"],
+    "dlopen2@0.8.2": ["dlopen2"],
+    "dlopen2_derive@0.4.3": ["dlopen2"],
+    "libappindicator-sys@0.9.0": ["libappindicator-MIT", "Apache-2.0"],
+    "objc2-app-kit@0.3.2": ["objc2.md", "MIT-standard"],
+    "objc2-core-foundation@0.3.2": ["objc2.md", "MIT-standard"],
+    "objc2-core-graphics@0.3.2": ["objc2.md", "MIT-standard"],
+    "objc2-encode@4.1.0": ["objc2.md", "MIT-standard"],
+    "objc2-exception-helper@0.1.1": ["objc2.md", "MIT-standard"],
+    "objc2-foundation@0.3.2": ["objc2.md", "MIT-standard"],
+    "objc2-io-surface@0.3.2": ["objc2.md", "MIT-standard"],
+    "objc2-quartz-core@0.3.2": ["objc2.md", "MIT-standard"],
+    "objc2-web-kit@0.3.2": ["objc2.md", "MIT-standard"],
+    "objc2@0.6.5": ["objc2.md", "MIT-standard"],
+    "selectors@0.38.0": ["MPL-2.0"],
+    "webview2-com-macros@0.8.1": ["webview2-rs"],
+    "webview2-com-sys@0.39.1": ["webview2-rs", "WebView2-SDK-LICENSE.txt", "WebView2-SDK-NOTICE.txt"],
+    "webview2-com@0.39.1": ["webview2-rs"]
+  }
+}

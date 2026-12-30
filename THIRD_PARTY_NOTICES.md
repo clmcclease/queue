@@ -6,6 +6,11 @@ also ship these separate programs, unmodified, as Tauri sidecars that Queue runs
 [`scripts/sidecars.json`](scripts/sidecars.json). On macOS, the installer's build replaces the code
 signatures on yt-dlp, deno, `ffmpeg` and `ffprobe` with its own ad-hoc ones (D-050); nothing else in them changes.
 
+Every installer puts this notice and the license texts in Queue's `licenses` folder (in the repo:
+[`src-tauri/licenses`](src-tauri/licenses)): `GPL-3.0.txt`, `yt-dlp-LICENSE.txt` and
+`yt-dlp-THIRD_PARTY_LICENSES.txt` for yt-dlp, `deno-LICENSE.txt`, `FFmpeg-LGPL-2.1.txt`, and `LIBRARIES.txt` for the
+libraries below. llama.cpp's are in the `llama` folder.
+
 | Program | Version | License | Source |
 |---|---|---|---|
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | 2026.08.19 | Source: [Unlicense](https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE) (public domain). The official PyInstaller builds we ship include GPLv3+ components, so **the binary as distributed is GPLv3+** | Official release binaries, SHA-256 checked; source: <https://github.com/yt-dlp/yt-dlp/tree/2026.08.19> |
@@ -23,12 +28,15 @@ They're built by [`scripts/build-ffmpeg.sh`](scripts/build-ffmpeg.sh), which lis
 flag. The build is LGPL-only: no `--enable-gpl`, no `--enable-nonfree`, and networking is off.
 FFmpeg is licensed under the GNU Lesser General Public License version 2.1 or later. To rebuild
 the exact binaries, run `scripts/build-ffmpeg.sh <target-triple>` against that tarball, or
-replace them with your own build of the same name. FFmpeg is a trademark of Fabrice Bellard. Release installers will
-include the LGPL text and this notice (#24).
+replace them with your own build of the same name. FFmpeg is a trademark of Fabrice Bellard.
 
 ## Libraries compiled into Queue
 
 Queue itself is built on [Tauri](https://tauri.app) (MIT or Apache-2.0), React (MIT) and other
 Rust crates and npm packages, listed with exact versions in `src-tauri/Cargo.lock` and
-`package-lock.json`. Their licenses are permissive (MIT, Apache-2.0, BSD, ISC, Zlib, Unicode). A
-generated list with full license texts will ship with release installers (#24).
+`package-lock.json`. Nearly all have permissive licenses (MIT, Apache-2.0, BSD, ISC, Zlib, Unicode and similar).
+Five Rust crates are under the [Mozilla Public License 2.0](https://mozilla.org/MPL/2.0/): `cssparser`,
+`cssparser-macros`, `dtoa-short`, `option-ext` and `selectors`. Queue uses them unmodified, and their source is on
+crates.io at the links in the list. On Windows, Queue also contains Microsoft's WebView2 loader (BSD-style license).
+
+`LIBRARIES.txt` lists every library with its license text and source link. `scripts/licenses.mjs` generates it.

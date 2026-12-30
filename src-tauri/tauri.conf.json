@@ -36,7 +36,11 @@
       "binaries/queue-deno"
     ],
     "resources": {
-      "binaries/llama/": "llama/"
+      "binaries/llama/": "llama/",
+      "licenses/": "licenses/",
+      "../LICENSE-APACHE": "licenses/LICENSE-APACHE",
+      "../LICENSE-MIT": "licenses/LICENSE-MIT",
+      "../THIRD_PARTY_NOTICES.md": "licenses/THIRD_PARTY_NOTICES.md"
     },
     "macOS": {
       "signingIdentity": "-",
