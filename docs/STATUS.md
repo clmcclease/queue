@@ -1,8 +1,23 @@
 # Status
 
-**Updated:** 2026-12-30 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** license files in every installer (#171, PR #172), on `infra/license-files`; the README's install steps (#24, PR #170) are merged. Next, agreed with the owner: a first test release, for the owner's approval; then #104's hand check (a real AI name), #150, #160
+**Updated:** 2026-12-31 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** 0.1.0 is out as a pre-release (#24); the hand check on Windows (#71) is next, with the owner. After that: #104's hand check (a real AI name), #150, #160
 
 This is a current-state handoff. Per-item history lives in git, the PRs (#34, #35, #38, #40), and `qa/reports/`.
+
+## 2026-12-31: 0.1.0 published as a pre-release (#24)
+- **#172 squash-merged** as 9fef52c on 2026-12-30 with the owner's OK; #171 is closed. PR run 52800715949 and `main`'s run 52805187432: attempt 1, every job green.
+- **Published with the owner's OK:** tag `v0.1.0` on 9fef52c, <https://github.com/clmcclease/queue/releases/tag/v0.1.0>, marked as a pre-release. Files: the six installers from run 52805187432, `SHA256SUMS.txt`, and the pinned FFmpeg 9.0.2 source. GitHub's checksums match the files that were checked.
+- **Checks on those exact files (macOS arm64):** `scripts/check-macos-dmg.sh` passes on both `.dmg` files (x64 through Rosetta); `licenses.mjs --check-dir` passes on the unpacked `.exe` and `.deb`. CI's logs show `licenses ok` for the `.msi` and the AppImage too.
+- **Not tested when it was published:** nobody had installed these exact files (the Windows `.exe` has been since, below); the hand-tested Apple silicon build was an earlier one, and the release notes say so.
+- **Windows hand check (#71), in progress, reported by the owner on their laptop:** 0.1.0 installs without problems, the icon shows, Settings appear to work, changing the download folder works, and a YouTube link adds fine. The Qwen3 4B model downloaded, the item was "named perfectly", and the downloaded video plays. Not reported yet: the naming time and the laptop's processor and memory, Show in folder, the yt-dlp update, the focus ring in dark mode, the Windows version.
+- **Open: SmartScreen.** The owner got a red "Windows protected your PC" screen and wants it fixed; their screenshots show the ordinary prompt for an unsigned app ("an unrecognized app", "Unknown publisher", with **Run anyway** under **More info**), not a known-malware warning. The file's checksum on that laptop isn't confirmed yet. The owner decided on 2026-12-31 not to pay for Microsoft Artifact Signing (about $10 a month), so D-036 (ship unsigned) stands for now. SignPath Foundation (free for open source) was suggested instead; no decision yet. No certificate removes the warning at once.
+- **The owner, 2026-12-31:** has no Linux computer with a desktop, only a server, so Linux can't be checked by hand for now; Intel Macs need no hand test, just a note that they're untested. The Intel build stays.
+- **Drafted on `docs/71-windows-smoke`, with the owner's go-ahead (uncommitted):** the README says what was tried by hand, marks Intel Macs untested, describes the red SmartScreen screen and adds uninstall steps; `CODE_SIGNING.md` is the policy SignPath asks for, with a table of everything Queue connects to. It says plainly that nothing is signed yet. The updated release notes and SignPath answers are outside the repo.
+- **`codex-qa review`, round 1: PASS WITH NOTES** (`qa/reports/20261231-164032-review-teWJ.md`). Its two P3s are fixed: Windows 10's uninstall path, and a STATUS line that contradicted the Windows check. It didn't confirm the connections table or the data folders, so both were read against the code: the cache and WebKit folders were missing from the uninstall steps, and the API row now lists all nine fields sent (`ai::SENT`).
+- **`codex-qa review`, round 2: PASS WITH NOTES** (`qa/reports/20261231-164210-review-v5z7.md`). One P3, fixed as it suggested: the signing policy now says it's about Windows and describes the macOS ad-hoc signature (D-050). It confirmed the API fields, but not the rest of the connections table or the data folders; those rest on the reading above. No third round was run for this wording.
+- **Branches cleaned up at the owner's request:** four merged local branches deleted. `naming/33b-prompt-dash` stays on GitHub for #143.
+- **SignPath may well say no:** its terms require "a certain verifiable reputation" for programs, and Queue is new. The owner submits the application.
+- **Next bounded action:** the owner's OK to commit these docs, update the 0.1.0 release notes, and then apply to SignPath (#24). The rest of the Windows checks (#71) stay open.
 
 ## 2026-12-29: license files in every installer (#171)
 - **#171 filed** with the owner's OK (split from #24, P1, M5); it gates the first release. The branch `infra/license-files` starts from PR #170's branch, so #170 merges first.
@@ -20,7 +35,7 @@ This is a current-state handoff. Per-item history lives in git, the PRs (#34, #3
 - **Committed** as 7c95e9c with the owner's OK, pushed, and opened as draft PR #172 with `ci:bundle`.
 - **PR #172's CI:** run 52671486836 on 7c95e9c, attempt 1, every job green, four bundles included. The logs show `licenses ok` for both `.dmg` files, the `.deb`, the AppImage, the `.exe` and the `.msi`, so the unpacking steps listed above as not tested here have now run. The installers were unpacked, not installed or opened (#71).
 - **#170 squash-merged** on 2026-12-30 as 80d03de with the owner's OK, then `main` merged into this branch (only STATUS conflicted). The README links to the Releases page, which stays empty until 0.1.0. The owner also approved squash-merging #172 once its CI is green.
-- **Next bounded action:** after #172 is merged, check the new installers from `main`'s run, then the owner's approval to tag and publish 0.1.0.
+- **Next bounded action (done; see the section above):** after #172 is merged, check the new installers from `main`'s run, then the owner's approval to tag and publish 0.1.0.
 
 ## 2026-12-28: preparing the first test release (0.1.0, #24): the installers lack license files
 - **PR #170** is green on 2c86a8a too (run 52135218374, attempt 1, `bundle` skipped). Not merged.

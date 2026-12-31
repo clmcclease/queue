@@ -8,7 +8,7 @@ A lightweight desktop app for queuing video and audio downloads. Paste links, pr
 - **Formats:** best quality, most compatible video (MP4), audio only, or most compatible audio (M4A).
 - **Private:** no accounts and no telemetry. If you choose an API service for names, each item's details are sent to it. See [SECURITY](SECURITY.md).
 
-> **Status:** early test version (0.1.0). It has been installed and used on an Apple silicon Mac. The Windows and Linux versions pass automatic tests, and the Intel Mac installer passes an automatic check, but nobody has installed any of them on a real computer yet. If you do, please [open an issue](https://github.com/clmcclease/queue/issues) and say how it went. Progress is in [docs/STATUS.md](docs/STATUS.md).
+> **Status:** early test version (0.1.0). It has been installed and used on an Apple silicon Mac and a Windows laptop. The Linux version passes automatic tests, but nobody has tried it by hand yet. The Intel Mac version is untested beyond an automatic check of its installer. If you try either, please [open an issue](https://github.com/clmcclease/queue/issues) and say how it went. Progress is in [docs/STATUS.md](docs/STATUS.md).
 
 ## Install
 
@@ -17,14 +17,14 @@ Download the file for your computer from the [Releases page](https://github.com/
 | Computer | File | Needs |
 |---|---|---|
 | Mac with Apple silicon (M1 or later) | `.dmg` ending in `aarch64` | macOS 13.3 or later |
-| Mac with an Intel processor | `.dmg` ending in `x64` | macOS 13.3 or later |
+| Mac with an Intel processor (untested) | `.dmg` ending in `x64` | macOS 13.3 or later |
 | Windows | `.exe` ending in `x64-setup` | 64-bit Windows 10 or 11 |
 | Ubuntu, Debian | `.deb` | 64-bit (x86-64), Ubuntu 24.04 or Debian 13, or later |
 | Fedora and other Linux | `.AppImage` | 64-bit (x86-64), glibc 2.39 or later (Fedora 40 or later) |
 
 On a Mac, **Apple menu → About This Mac** shows which processor you have.
 
-Queue isn't signed with a paid Apple or Microsoft certificate, so macOS and Windows warn you the first time you open it. Only continue if you downloaded it from the Releases page above.
+Queue isn't signed with a paid Apple or Microsoft certificate, so macOS and Windows warn you the first time you open it. Only continue if you downloaded it from the Releases page above. See the [code signing policy](CODE_SIGNING.md).
 
 ### Mac
 
@@ -37,7 +37,7 @@ After that, Queue opens normally.
 ### Windows
 
 1. Run the `.exe`.
-2. If you see **Windows protected your PC**, click **More info**, then **Run anyway**.
+2. If you see **Windows protected your PC**, click **More info**. The screen may be red or blue. It should say "unrecognized app" and "Unknown publisher", which means Windows doesn't know Queue yet. Then click **Run anyway**. If it says anything else, such as that the app is unsafe or malicious, don't run it, and [open an issue](https://github.com/clmcclease/queue/issues).
 3. Follow the installer, then open Queue from the Start menu.
 
 There's also an `.msi`, for anyone who prefers that format. You only need one of them.
@@ -70,6 +70,20 @@ Queue doesn't update itself. To get a new version, quit Queue, then download and
 
 yt-dlp, the part that does the downloading, does stay up to date by itself: Queue checks for a new version at most once a day and verifies its signature before using it. You can turn this off in Settings.
 
+### Uninstalling
+
+Quit Queue first.
+
+- **Mac:** drag **Queue** from Applications to the Trash.
+- **Windows 11:** **Settings → Apps → Installed apps**, find **Queue**, then **Uninstall**. On **Windows 10**, it's under **Settings → Apps → Apps & features**.
+- **Ubuntu or Debian:** `sudo apt remove queue`. For the AppImage, delete the file.
+
+Your queue, settings, the local model (2.5 GB) and temporary files may stay behind. To remove them too, delete the folders named `dev.mcclease.queue`:
+
+- **Mac:** in `~/Library/Application Support`, `~/Library/Caches` and `~/Library/WebKit`
+- **Windows:** in `%APPDATA%` and `%LOCALAPPDATA%`
+- **Linux:** in `~/.local/share`, `~/.config` and `~/.cache`
+
 ## Docs
 
 | Doc | Purpose |
@@ -79,6 +93,7 @@ yt-dlp, the part that does the downloading, does stay up to date by itself: Queu
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | Stack, components, data flow |
 | [DECISIONS](docs/DECISIONS.md) | Decision log |
 | [STATUS](docs/STATUS.md) | Where things stand and what's next |
+| [CODE_SIGNING](CODE_SIGNING.md) | Code signing policy, and what Queue connects to |
 | [QA](docs/QA.md) | Independent QA with Codex (GPT-6.1-Sol) |
 | [AGENTS](AGENTS.md) | Working agreement for AI agents and contributors |
 
