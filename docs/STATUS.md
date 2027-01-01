@@ -1,8 +1,22 @@
 # Status
 
-**Updated:** 2026-12-31 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** 0.1.0 is out as a pre-release (#24); the hand check on Windows (#71) is next, with the owner. After that: #104's hand check (a real AI name), #150, #160
+**Updated:** 2027-01-01 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** #150 (retries for the build's downloads), on `infra/150-sidecar-retry`. With the owner: the rest of the Windows hand check (#71). SignPath declined for now (#24), so installers stay unsigned. After that: #104's hand check, #160
 
 This is a current-state handoff. Per-item history lives in git, the PRs (#34, #35, #38, #40), and `qa/reports/`.
+
+## 2026-12-31 (later): #173 merged; retries for the build's downloads (#150)
+- **#173 squash-merged** as 21b15b9 with the owner's OK (run 53051508907, attempt 1, every job green, `bundle` skipped: docs only). The public 0.1.0 release notes were replaced with the updated version.
+- **SignPath (#24):** the owner applied for the free open-source subscription on 2026-12-31. SignPath's answer, reported by the owner on 2027-01-01: not yet, because the project isn't popular or visible enough. Installers stay unsigned (D-036).
+- **#150, design:** the architect approved a `fetch` loop instead of #131's curl, with conditions (D-051). All are met except filing the curl follow-up, which needs the owner's OK.
+- **`scripts/fetch-sidecars.mjs`:** the sidecar and `--test-model` downloads share `fetchPinned`: 3 attempts, 300 s each, for network errors, timeouts, 429 and 5xx; other statuses fail at once; https at every redirect; the sha256 check is unchanged and never retried. `--test-model`'s cache is now written through `.part` too. `--verify-signatures` is unchanged.
+- **Tests:** `qa/tests/sidecar-retry-150.test.mjs`, the real script against a loopback server. No existing test was changed.
+- **Checks run (macOS arm64):** `npm run build`; `npm test`: 731 tests, first run 717 passed / 1 failed / 13 skipped, then three runs with 718 / 0 / 13. As a control, 10 of the new tests fail on the old script (run before the never-answering-server test was added). Real downloads with an empty cache work, and yt-dlp and deno are identical to the installed copies. No Rust changed, so `cargo` wasn't run.
+- **The one failure is an older race in `scripts/codex-qa`, not #150:** `#69: timeout waits for its deadline…`. The watchdog (line 61) kills Codex first and logs "timed out" second, so the main script can stop it in between and the message is lost. The test passes 8 of 8 alone. Not fixed here; to be filed with the owner's OK.
+- **Not tested:** Windows and Linux (CI), and a real outage.
+- **`codex-qa test "#150"`: PASS WITH NOTES**, no bugs (`qa/reports/20261231-172940-test-NDGB.md`). It also ran `cargo test --locked` (693 passed / 0 failed / 33 ignored) and clippy on macOS. Its 12 tests were added as `qa/tests/sidecar-retry-150-qa.test.mjs` (without its STATUS edit); `npm test` with them: 743 tests, 730 passed / 0 failed / 13 skipped.
+- **`codex-qa review`: PASS WITH NOTES**, no findings (`qa/reports/20261231-173826-review-xrdq.md`). It read the code but couldn't run the tests in its sandbox; they were run by its `test` pass and locally. It suggests three more tests, not added: a retry after a redirect starts from the original URL, headers that arrive just before the deadline, and a redirect without `Location`. This verdict is a docs-only edit after the review (D-049).
+- **`main`'s run 53053153464** on 21b15b9: attempt 1, every job green, four bundles included.
+- **Next bounded action:** the owner approved #150's commit, PR and squash merge on green (2027-01-01). Still needs the owner's OK: filing the two follow-ups (curl's exit code; the `codex-qa` timeout message).
 
 ## 2026-12-31: 0.1.0 published as a pre-release (#24)
 - **#172 squash-merged** as 9fef52c on 2026-12-30 with the owner's OK; #171 is closed. PR run 52800715949 and `main`'s run 52805187432: attempt 1, every job green.
@@ -17,7 +31,7 @@ This is a current-state handoff. Per-item history lives in git, the PRs (#34, #3
 - **`codex-qa review`, round 2: PASS WITH NOTES** (`qa/reports/20261231-164210-review-v5z7.md`). One P3, fixed as it suggested: the signing policy now says it's about Windows and describes the macOS ad-hoc signature (D-050). It confirmed the API fields, but not the rest of the connections table or the data folders; those rest on the reading above. No third round was run for this wording.
 - **Branches cleaned up at the owner's request:** four merged local branches deleted. `naming/33b-prompt-dash` stays on GitHub for #143.
 - **SignPath may well say no:** its terms require "a certain verifiable reputation" for programs, and Queue is new. The owner submits the application.
-- **Next bounded action:** the owner's OK to commit these docs, update the 0.1.0 release notes, and then apply to SignPath (#24). The rest of the Windows checks (#71) stay open.
+- **Next bounded action (done; see the section above):** the owner's OK to commit these docs, update the 0.1.0 release notes, and then apply to SignPath (#24). The rest of the Windows checks (#71) stay open.
 
 ## 2026-12-29: license files in every installer (#171)
 - **#171 filed** with the owner's OK (split from #24, P1, M5); it gates the first release. The branch `infra/license-files` starts from PR #170's branch, so #170 merges first.
