@@ -120,6 +120,47 @@ const exe = target.includes("windows") ? ".exe" : "";
 const sidecar = (name) => join(binDir, `queue-${name}-${target}${exe}`);
 const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
 
+// Every attempt gets its own time limit, for connecting and reading together: at 300 s, deno's
+// 97 MB needs about 0.3 MB/s. A dropped connection, a timeout, a 5xx or a 429 is tried again; any
+// other status fails at once. The caller's sha256 check is what accepts the bytes (#150, D-046).
+const ATTEMPT_MS = 300_000;
+const WAITS_MS = [1_000, 3_000];
+
+async function fetchPinned(src) {
+  for (let attempt = 0; ; attempt++) {
+    let problem;
+    try {
+      const res = await fetchHttps(src, AbortSignal.timeout(ATTEMPT_MS));
+      if (res.ok) return Buffer.from(await res.arrayBuffer());
+      problem = `HTTP ${res.status}`;
+      await res.body?.cancel().catch(() => {});
+      if (res.status !== 429 && res.status < 500) throw new Error(`${src}: ${problem}`);
+    } catch (e) {
+      if (problem || e.final) throw e;
+      // fetch says only "fetch failed" or "terminated"; its cause has the reason.
+      problem = [e.message, e.cause?.message || e.cause?.code].filter(Boolean).join(": ");
+    }
+    if (attempt === WAITS_MS.length) throw new Error(`${src}: ${problem} (${attempt + 1} attempts)`);
+    console.error(`${src}: ${problem}; trying again in ${WAITS_MS[attempt] / 1000} s`);
+    await new Promise((done) => setTimeout(done, WAITS_MS[attempt]));
+  }
+}
+
+// GitHub and Hugging Face redirect to their storage hosts. Each hop must be https, which fetch
+// doesn't check by itself.
+async function fetchHttps(src, signal) {
+  let url = src;
+  for (let hop = 0; hop <= 5; hop++) {
+    if (!url.startsWith("https://")) throw Object.assign(new Error(`${src}: refusing a download that isn't https: ${url}`), { final: true });
+    const res = await fetch(url, { redirect: "manual", signal });
+    const location = [301, 302, 303, 307, 308].includes(res.status) && res.headers.get("location");
+    if (!location) return res;
+    await res.body?.cancel().catch(() => {});
+    url = new URL(location, url).href;
+  }
+  throw Object.assign(new Error(`${src}: too many redirects`), { final: true });
+}
+
 async function download(component) {
   const { version, url, assets } = manifest[component];
   const { asset, sha256: want } = assets[target];
@@ -127,9 +168,7 @@ async function download(component) {
   if (existsSync(cached) && sha256(readFileSync(cached)) === want) return readFileSync(cached);
   const src = url.replace("{version}", version).replace("{asset}", asset);
   console.log(`downloading ${src}`);
-  const res = await fetch(src);
-  if (!res.ok) throw new Error(`${src}: HTTP ${res.status}`);
-  const buf = Buffer.from(await res.arrayBuffer());
+  const buf = await fetchPinned(src);
   const got = sha256(buf);
   if (got !== want) throw new Error(`${asset}: sha256 mismatch, got ${got}, want ${want}`);
   mkdirSync(cacheDir, { recursive: true });
@@ -227,16 +266,15 @@ if (testModelAt >= 0) {
   let buf = existsSync(cached) ? readFileSync(cached) : null;
   if (!buf || sha256(buf) !== want) {
     console.log(`downloading ${url}`);
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-    buf = Buffer.from(await res.arrayBuffer());
+    buf = await fetchPinned(url);
   }
   if (buf.length !== size) throw new Error(`${file}: ${buf.length} bytes, want ${size}`);
   const got = sha256(buf);
   if (got !== want) throw new Error(`${file}: sha256 mismatch, got ${got}, want ${want}`);
   if (buf.subarray(0, 4).toString("latin1") !== "GGUF") throw new Error(`${file}: not a GGUF file`);
   mkdirSync(cacheDir, { recursive: true });
-  writeFileSync(cached, buf);
+  writeFileSync(`${cached}.part`, buf);
+  renameSync(`${cached}.part`, cached);
   mkdirSync(resolve(args[testModelAt + 1]), { recursive: true });
   writeFileSync(dest, buf);
   console.log(`installed ${dest} (${buf.length} bytes)`);
