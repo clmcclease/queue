@@ -1,8 +1,17 @@
 # Status
 
-**Updated:** 2027-01-01 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** #150 (retries for the build's downloads), on `infra/150-sidecar-retry`. With the owner: the rest of the Windows hand check (#71). SignPath declined for now (#24), so installers stay unsigned. After that: #104's hand check, #160
+**Updated:** 2027-01-01 · **Milestone:** M1–M4 done · M5 (polish & release) in progress · **Active:** nothing in progress; #150 is merged. With the owner: the rest of the Windows hand check (#71) and #104's hand check (a real AI name). SignPath declined for now (#24), so installers stay unsigned. After that: #160
 
 This is a current-state handoff. Per-item history lives in git, the PRs (#34, #35, #38, #40), and `qa/reports/`.
+
+## 2027-01-01: #150 merged; two follow-ups filed
+- **#174 squash-merged** as f2b6553 with the owner's OK; #150 is closed and its branch deleted. Run 53154265511, attempt 1: every job green, four bundles included, so the new tests pass on Linux and Windows too.
+- **Filed with the owner's OK:** #175 (a cut-off curl download can be reported as success) and #176 (`codex-qa`'s lost "timed out" message), both P3, M5.
+- **The merge was blocked at first, with every job green.** Opening a PR with `ci:bundle` starts two runs (`opened` and `labeled`) and one is cancelled. This time the cancelled run, 53154265758, had already registered `verify-signatures`, a required check. Re-running it (attempt 2, every job green) cleared the block. No setting was changed and no admin override used. If it happens again: `gh run rerun <the cancelled run>`. Adding the label after opening the PR also starts a second run, so it isn't a fix; not starting the duplicate needs a change to `build.yml`, not filed.
+- **`codex-qa review` of this docs update: PASS**, no findings (`qa/reports/20270101-093659-review-GB77.md`). It didn't check GitHub's live state. This verdict is a docs-only edit after the review (D-049).
+- **GitHub's live state, checked before this commit:** #150 closed; PR #174 merged as f2b6553; `infra/150-sidecar-retry` gone from origin; #175 and #176 open; run 53154265511 attempt 1 green; cancelled run 53154265758 attempt 2 green; `main`'s run 53159774063 on f2b6553 attempt 1, every job green, four bundles included.
+- **The owner, 2027-01-01:** approved committing these two docs on a new branch, opening a PR into `main`, and squash-merging once CI is green.
+- **Next bounded action:** the owner picks between the hand checks (#71, #104) and #160, which starts with a design brief to the architect.
 
 ## 2026-12-31 (later): #173 merged; retries for the build's downloads (#150)
 - **#173 squash-merged** as 21b15b9 with the owner's OK (run 53051508907, attempt 1, every job green, `bundle` skipped: docs only). The public 0.1.0 release notes were replaced with the updated version.
@@ -16,7 +25,7 @@ This is a current-state handoff. Per-item history lives in git, the PRs (#34, #3
 - **`codex-qa test "#150"`: PASS WITH NOTES**, no bugs (`qa/reports/20261231-172940-test-NDGB.md`). It also ran `cargo test --locked` (693 passed / 0 failed / 33 ignored) and clippy on macOS. Its 12 tests were added as `qa/tests/sidecar-retry-150-qa.test.mjs` (without its STATUS edit); `npm test` with them: 743 tests, 730 passed / 0 failed / 13 skipped.
 - **`codex-qa review`: PASS WITH NOTES**, no findings (`qa/reports/20261231-173826-review-xrdq.md`). It read the code but couldn't run the tests in its sandbox; they were run by its `test` pass and locally. It suggests three more tests, not added: a retry after a redirect starts from the original URL, headers that arrive just before the deadline, and a redirect without `Location`. This verdict is a docs-only edit after the review (D-049).
 - **`main`'s run 53053153464** on 21b15b9: attempt 1, every job green, four bundles included.
-- **Next bounded action:** the owner approved #150's commit, PR and squash merge on green (2027-01-01). Still needs the owner's OK: filing the two follow-ups (curl's exit code; the `codex-qa` timeout message).
+- **Next bounded action (done; see the section above):** commit #150, open its PR and squash-merge it on green; file the two follow-ups.
 
 ## 2026-12-31: 0.1.0 published as a pre-release (#24)
 - **#172 squash-merged** as 9fef52c on 2026-12-30 with the owner's OK; #171 is closed. PR run 52800715949 and `main`'s run 52805187432: attempt 1, every job green.
